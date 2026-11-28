@@ -1,0 +1,5 @@
+label,python,tenseal,runs,local_enc_ms_N4096_median,local_enc_ms_N4096_mean,local_enc_ms_N8192_median,local_enc_ms_N8192_mean,local_enc_ms_N16384_median,local_enc_ms_N16384_mean,local_ser_ms_N8192_median,local_ser_ms_N8192_mean,local_ct_bytes_N8192_median,local_ct_bytes_N8192_mean,local_mse_N8192_median,local_mse_N8192_mean,local_enc_throughput_1thread_N8192_median,local_enc_throughput_1thread_N8192_mean
+desk-py310-ts0.3.14,3.10.11,0.3.14,2,1.427,1.497,3.688,3.79,10.15,10.52,2.43,2.589,3.344e+05,3.343e+05,1.509e-18,1.513e-18,266.3,266.3
+desk-py310-ts0.3.16,3.10.11,0.3.16,2,1.248,1.308,3.272,3.33,9.356,9.798,2.323,2.359,3.344e+05,3.343e+05,1.496e-18,1.519e-18,296.4,296.4
+desk-py311-ts0.3.16,3.11.9,0.3.16,2,1.232,1.273,3.137,3.222,9.27,9.458,1.874,1.864,3.343e+05,3.343e+05,1.48e-18,1.484e-18,296.7,296.7
+desk-py311-ts0.3.18,3.11.9,0.3.18,2,1.29,1.362,3.223,3.432,9.754,9.949,1.463,1.506,3.315e+05,3.314e+05,1.507e-18,1.549e-18,294.1,294.1
