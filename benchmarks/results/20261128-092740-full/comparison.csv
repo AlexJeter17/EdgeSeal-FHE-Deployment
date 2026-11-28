@@ -1,0 +1,22 @@
+metric_id,paper_value,unit,paper_definition,measured_value,measured_definition,difference_pct,verdict,note
+enc_latency_lowend_embedding,6.90,ms,desktop ts.ckks_vector time / cpu_scale(0.5),16.61,"Pi mean ts.ckks_vector time, N=8192, 300-dim embedding, n=50",+140.7,above,Primary test of the simulation's 50% CPU-scale model.
+enc_latency_lowend_avg4,7.24,ms,mean of avg_encryption_ms over embedding/vitals/ECG300/ECG500,16.64,"mean over the 4 data types of Pi mean encryption time, N=8192",+129.8,above,
+enc_latency_desktop_n8192,4.52,ms,"time of ts.ckks_vector(ctx, data) only; excludes serialization",16.61,"Pi mean encryption, N=8192 (same metric as the desktop value)",+267.4,above,"Desktop-to-Pi gap, not a test of the simulation."
+enc_latency_desktop_n16384,8.60,ms,"time of ts.ckks_vector(ctx, data) only",49.5,"Pi mean encryption, N=16384",+475.6,above,"Desktop-to-Pi gap, not a test of the simulation."
+throughput_enc_single_thread_desktop,275.5,vectors/s,encryption-only throughput with 1 thread,60.57,"Pi encryption-only throughput, 1 thread, N=8192",-78.0,below,"Desktop-to-Pi gap, not a test of the simulation."
+ciphertext_size_n8192,326.4,KB,len(ckks_vector.serialize()) / 1024,323.6,"Pi mean serialized size / 1024, N=8192, n=50",-0.9,within,Size varies by a few hundred bytes per encryption (Finding 10).
+mse_n4096,4.06e-19,MSE,MSE plaintext vs decrypted at N4096,3.699e-19,"Pi mean MSE, N=4096",-8.9,within,
+mse_n8192,1.41e-18,MSE,MSE plaintext vs decrypted at N8192,1.594e-18,"Pi mean MSE, N=8192",+13.0,within,
+mse_n16384,6.76e-18,MSE,MSE plaintext vs decrypted at N16384,6.021e-18,"Pi mean MSE, N=16384",-10.9,within,
+network_lowend_embedding,75.12,ms,"size/(50e6/8) + N(20, 5) ms; one-way, no response",10.5,"(RTT - server handling) / 2, warm HTTPS session, Pi to Cloud Run, n=200",-86.0,below,Primary one-way estimate.
+network_lowend_embedding (clock),75.12,ms,"size/(50e6/8) + N(20, 5) ms; one-way, no response",17.49,"server_recv_ns - client_send_wall_ns (chrony-synced clocks), n=200",-76.7,below,Secondary one-way estimate; includes clock offset error and server receive time.
+e2e_lowend_embedding,82.02,ms,encryption (scaled) + simulated network; excludes serialization,27.21,"encryption + (RTT - handling)/2 per trial, mean, n=200 (paper definition)",-66.8,below,
+e2e_lowend_avg4,81.12,ms,mean of avg_total_ms over 4 data types,27.13,mean over the 4 data types of the paper-definition end-to-end mean,-66.6,below,
+throughput_lowend_embedding,12.19,samples/s,1000 / mean(total_ms); sequential,36.74,1000 / mean(paper-definition end-to-end) (paper definition),+201.4,above,"Definition match; no serialization, half the round trip."
+throughput_lowend_embedding (measured),12.19,samples/s,1000 / mean(total_ms); sequential,20.47,samples per second over the 200 sequential encrypt+serialize+POST trials,+67.9,above,"What the device achieves sequentially, including serialization and the full round trip."
+realtime_threshold,100,ms,end-to-end latency < 100 ms,48.71,"device-view end-to-end (enc + ser + RTT), mean over all 4 data types, n=800",,pass,99.6% of warm trials under 100 ms; max 186.3 ms. Cold start excluded (see cold.csv).
+e2e_local_pipeline_desktop,35.48,ms,NO NETWORK: FastText embed + encrypt + serialize + deserialize + decrypt + autoencoder,,,,not compared,"Needs the FastText embedding and autoencoder stages, not ported to the Pi. Pi crypto stages alone (enc+ser+deser+dec, N=8192): 33.6 ms."
+throughput_table1,179,samples/s,UNVERIFIED: hardcoded in data/ckks_healthcare_literature_comparison.csv; closest raw match is a desktop threading run (~179.65),,,,not compared,Definition unverified in the original code.
+cpu_cycles_lowend_embedding,41.4e6,cycles,time x 1.5 GHz x 4 cores (assumes all cores busy),,,,not compared,Needs perf counters; not measured.
+reconstruction_fidelity_avg3,99.72,%,"mean of hardcoded quality [99.96 (N4096), 99.86 (N8192), 99.33 (N16384)]",,,,not compared,Quality-% formula not in the original code; MSE is compared instead.
+reconstruction_fidelity_n8192,99.86,%,hardcoded quality for N8192,,,,not compared,Quality-% formula not in the original code; MSE is compared instead.

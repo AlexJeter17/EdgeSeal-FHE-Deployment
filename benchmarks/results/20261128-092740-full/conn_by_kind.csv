@@ -1,0 +1,10 @@
+kind,metric,n,mean,median,min,max
+requests,first_get_ms,30,142.5,139.1,134.7,182.2
+requests,second_get_ms,30,17.77,17.08,14.03,31.24
+stdlib,sslctx_system_ms,30,118.8,119.3,114.5,121
+stdlib,sslctx_certifi_ms,30,93.1,93.18,88.98,94.45
+stdlib,dns_ms,30,3.66,3.306,3.04,14.01
+stdlib,tcp_ms,30,3.201,2.86,2.498,8.142
+stdlib,tls_ms,30,27.74,27.23,23.17,39.08
+stdlib,first_get_ms,30,101.2,15.54,13.71,2558
+stdlib,second_get_ms,30,12.83,12.3,9.679,24.71

@@ -118,4 +118,81 @@ orientation only (two samples, no warm-up, no governor control).
     SEAL compresses serialized output, so size varies a little with the random encryption noise. The paper's
     326.4 KB is one sample. *Consequence:* report ciphertext size as a distribution over trials, not as a constant.
 
+11. **FastText model does not fit on the Pi.** The original pipeline builds 300-dim embeddings with FastText
+    `cc.en.300.bin` (about 7 GB loaded). The Pi has 3.7 GiB usable RAM.
+    *Decision:* use the original code's synthetic generators (copied unchanged). Encryption cost depends on N and
+    vector length, not values, so this does not change encryption timings. It does mean the paper's 35.48 ms local
+    pipeline (which includes the embedding and autoencoder stages) is not reproduced stage for stage.
+12. **Connection setup costs about 125 ms, and most of it is not the TLS handshake.** An early Pi test showed the
+    first request on a new connection at about 150 ms against 12 to 20 ms for later requests; at that point the
+    whole cost was attributed to the TLS handshake. On the Windows desktop, Python SSL context creation alone took
+    230 to 320 ms.
+    *Resolved 2026-11-28 (full run, `conn` phase, n=30):* on the Pi, the pieces are SSL context creation 93.1 ms
+    with the certifi bundle that `requests` loads (118.8 ms with the system store), DNS 3.7 ms, TCP connect 3.2 ms,
+    TLS 1.3 handshake 27.7 ms. A fresh `requests.Session` pays 124.7 ms (mean; median 122.6) more on its first GET
+    than on its second. So about three quarters of the new-connection overhead is local CPU work (parsing the CA
+    bundle), not network. *Consequence:* a device should create its SSL context once and keep the connection
+    alive; the warm network phase does both, and connection setup is reported separately.
+
 Minor: the first boot happened with Ethernet unplugged; the Pi connected automatically once the cable was plugged in.
+
+## Pilot run (2026-11-28)
+
+`benchmarks/run_pilot.py` at commit `8e06d82` on the Pi, image `84469dc`
+(`sha256:2bf5cf77...c72ca4`). Raw output `benchmarks/results/raw/20261128-090924-pilot/` (desktop copy, gitignored).
+
+| Item | Value |
+|---|---|
+| Trials | local 3 warm-up + 20; conn 10; net 5 warm-up + 30 per data type; cold 3 |
+| Conditions | performance governor (restored to `ondemand`), 32.1 -> 35.5 °C, `get_throttled` 0x0 both ends, one Cloud Run instance |
+| Local variance | encryption 95% CI at 20 trials under 1% of the mean for every configuration |
+| Network variance | 95% CI at 20 trials was 4 to 15% of the mean. Trials needed for a CI within 5% of the mean: embedding300 RTT 121, clock one-way 167; ecg300 87 and 137; vitals3 and ecg500 12 to 23 |
+| Decision | Full-run counts: local 50, conn 30, net 200 per data type, cold 3 (approved 2026-11-28) |
+
+## Full run (2026-11-28)
+
+`benchmarks/run_benchmark.py --label full --phases local,conn,net,cold --local-trials 50 --conn-trials 30
+--net-trials 200 --cold-starts 3`, commit `8e06d82` (clean tree), image `84469dc`. Started 09:27:40, finished
+10:17:43 PST. Raw output `benchmarks/results/raw/20261128-092740-full/` plus the console log; summary and
+comparison committed in [`benchmarks/results/20261128-092740-full/`](../benchmarks/results/20261128-092740-full/).
+
+| Item | Value |
+|---|---|
+| Conditions | performance governor during run (restored to `ondemand`), 31.6 -> 34.0 °C, `get_throttled` 0x0 both ends, 1.8 GHz before and after, load 0.12 before |
+| Clock | chrony stratum 3, system time 0.0002 ms fast before and 0.055 ms slow after; RMS offset 0.20 / 0.48 ms |
+| Phase durations | local 25.0 s, conn 49.2 s, net 41.0 s, cold 2,886.6 s |
+| Warm network | one connection for all 820 requests (`connections_opened` = 1), one instance (`403429bd`), every ACK byte count matched |
+| Instances seen | 4: the warm instance and one new instance per cold start |
+| Seed | 3506567638 |
+
+Headline values (300-dim embedding, N=8192, means): encryption 16.61 ms; serialized ciphertext 331,377 B
+(323.6 KB; range 330,265 to 331,900); MSE 1.59e-18; warm RTT 22.48 ms (median 20.79, p95 28.6); one-way
+10.50 ms (RTT half) / 17.49 ms (clock); end-to-end 27.21 ms (paper definition) / 48.86 ms (device view);
+sequential throughput 20.47 samples/s; cold start 1,997 ms mean (1,805 to 2,317, server handling under 2.5 ms).
+Full table with verdicts: `comparison.md` in the results folder.
+
+Two labeling notes for anyone reading the raw output: in `conn.csv` each trial has a `stdlib` row (raw sockets)
+and a `requests` row, so the console prints `conn_first_get_ms` and `conn_second_get_ms` twice (stdlib first);
+`conn_by_kind.csv` splits them. The stdlib first GET of trial 0 took 2,558 ms, most likely an instance start
+after the idle gap since the pilot; the median is 15.5 ms.
+
+## Desktop TenSEAL control (2026-11-28)
+
+Answers Finding 9. AMD Ryzen 7 5800X, 48 GB, Windows 11, `run_benchmark.py --phases local --local-trials 50
+--no-governor`. On Windows no Python version has wheels for both versions (0.3.14 stops at cp310, 0.3.18 starts at
+cp311), so 0.3.16, available for both, bridges the Python change. Four environments, each run twice in the order
+A B C D D C B A. NumPy 1.26.4 everywhere. Raw output `benchmarks/results/raw/*-desk-*`; summary in
+`benchmarks/results/20261128-092740-full/control.csv`.
+
+| Environment | Encryption N=8192 (median) | N=4096 | N=16384 | Serialize N=8192 | Ciphertext N=8192 | MSE N=8192 |
+|---|---|---|---|---|---|---|
+| Python 3.10.11 + TenSEAL 0.3.14 | 3.69 ms | 1.43 ms | 10.15 ms | 2.43 ms | 334,350 B | 1.51e-18 |
+| Python 3.10.11 + TenSEAL 0.3.16 | 3.27 ms | 1.25 ms | 9.36 ms | 2.32 ms | 334,350 B | 1.50e-18 |
+| Python 3.11.9 + TenSEAL 0.3.16 | 3.14 ms | 1.23 ms | 9.27 ms | 1.87 ms | 334,340 B | 1.48e-18 |
+| Python 3.11.9 + TenSEAL 0.3.18 | 3.22 ms | 1.29 ms | 9.75 ms | 1.46 ms | 331,540 B | 1.51e-18 |
+
+Result: 0.3.18 encrypts about 13% **faster** than 0.3.14 on the same machine (Python version accounts for about
+4%). Adjusting the Pi's 16.61 ms by that ratio gives an estimated 19 ms under 0.3.14, so the library version does
+not explain the gap to the simulated 6.90 ms; if anything it narrows it. The 0.3.14 ciphertext (334,350 B =
+326.5 KiB) reproduces the paper's 326.4 KB; 0.3.18 serializes about 0.8% smaller and faster. MSE is unchanged.
+The x86 version ratio may not carry over exactly to ARM.

@@ -8,8 +8,8 @@ Measurement harness and simulated-vs-measured analysis.
 |---|---|---|
 | `reference_values.csv` | Every simulated/published value from the paper, with its exact definition in the original code and the measured metric it should be compared against | ✅ done |
 | `edgebench.py` | Shared code: CKKS contexts per N (as in `original/`), the 4 synthetic data generators, run metadata, performance-governor switch with guaranteed restore | ✅ done |
-| `run_pilot.py` | Pilot: `run_benchmark.py` with smaller default trial counts (label `pilot`) | ✅ written, not yet run on the Pi |
-| `compare.py` | Relative difference per metric vs `reference_values.csv`; flags **converge (≤ ±20%)** or **diverge (> ±20%)** automatically | planned |
+| `run_pilot.py` | Pilot: `run_benchmark.py` with smaller default trial counts (label `pilot`) | ✅ run on the Pi 2026-11-28 |
+| `compare.py` | Relative difference per metric vs `reference_values.csv` with an automatic verdict (within ±20%, above, below, pass/fail, not compared); also splits connection setup by client and summarizes desktop control runs | ✅ done |
 | `results/` | Summarized CSVs are committed; raw per-trial output goes in `results/raw/` (gitignored) | — |
 
 ## Measurement rules (decided)
@@ -48,6 +48,6 @@ Measurement harness and simulated-vs-measured analysis.
 - **Per run**: performance governor set at start and restored after (needs passwordless `sudo`), `vcgencmd`
   temperature / throttling / clock before and after, `chronyc tracking`, git commit, deployed image digest
   (`--image-digest`), package versions, RNG seed, Cloud Run instance IDs seen.
-- Not yet covered: the 35.48 ms local pipeline (needs the autoencoder stage traced in `original/`), measured CPU
+- Not covered: the 35.48 ms local pipeline (embedding and autoencoder stages not ported; Finding 11) and measured CPU cycles (needs `perf`). The desktop TenSEAL 0.3.14 vs 0.3.18 control was run 2026-11-28 (see `docs/setup-record.md`).
   cycles (needs `perf`, a system package), the desktop TenSEAL 0.3.14 vs 0.3.18 control.
 
