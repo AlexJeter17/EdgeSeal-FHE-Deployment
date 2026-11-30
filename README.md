@@ -17,29 +17,32 @@ that was fixed before any measurement.
 ## Results
 
 Full run on 2026-11-28: 50 local trials per configuration, 200 warm requests per data type, 3 cold starts. Values are
-means for the 300-dimensional embedding at N = 8192.
+means for the 300-dimensional embedding at N = 8192. Throughput uses the paper's formula (1000 / mean end-to-end); from
+the device-view latency it is 20.47 /s (+68%).
 
 | Metric | Simulated (paper) | Measured | Difference | Within ±20% |
 |---|---|---|---|---|
 | Encryption | 6.90 ms | 16.61 ms | +141% | No |
 | Ciphertext size | 326.4 KB | 323.6 KB | -1% | Yes |
-| Decryption MSE | 1.41e-18 | 1.59e-18 | +13% | Yes |
+| Decryption MSE | 1.41e-18 | 1.594e-18 | +13% | Yes |
 | One-way network latency | 75.12 ms | 10.50 ms | -86% | No |
 | End-to-end latency | 82.02 ms | 27.21 ms | -67% | No |
-| Throughput | 12.19 /s | 20.47 /s | +68% | No |
+| Throughput | 12.19 /s | 36.7 /s | +201% | No |
 | Encryption, mean of 4 data types | 7.24 ms | 16.64 ms | +130% | No |
 | End-to-end, mean of 4 data types | 81.12 ms | 27.13 ms | -67% | No |
-| Real-time threshold | < 100 ms | 27.2 ms (48.7 ms device view) | | Pass |
+| Real-time threshold | < 100 ms | 27.21 ms (48.86 ms device view) | | Pass |
 
 **What this shows**
 
-- **The algorithm carried over; the timing did not.** Ciphertext size and decryption error, which are set by the
-  CKKS parameters, match the paper. Every timing metric falls outside the band.
+- **Quantities fixed by the algorithm carried over; quantities that depend on hardware or the network did not.**
+  Ciphertext size and decryption error match the paper. Every timing metric falls outside the band.
 - **The errors go in opposite directions.** The simulation's 0.5 performance scale underestimates the Pi's encryption
-  cost (the Pi is 3.7x slower than the paper's desktop, not 2x), and its 50 Mbps link overestimates network delay.
+  cost (the Pi is 3.7x slower than the paper's desktop, not 2x), and on this wired path to a nearby cloud region its
+  50 Mbps link overestimates network delay.
   The two partly cancel in the end-to-end total.
-- **The network no longer dominates.** It is about 92% of end-to-end latency in the simulation and 39% when measured.
-  Encryption is now the largest single cost.
+- **The network no longer dominates on a wired path.** It is about 92% of end-to-end latency in the simulation and
+  roughly half when measured (39% to 51% depending on the one-way estimate), so edge computation and the network now
+  cost about the same. A phone on Wi-Fi or cellular would likely see a smaller gap.
 - **Real-time holds in steady state.** Every one of 800 warm trials finished under 100 ms by the paper's definition,
   and 99.6% did when serialization and the full round trip are included.
 - **Costs the simulation leaves out:** a new HTTPS connection adds about 125 ms (93 ms of it is the Pi loading its
