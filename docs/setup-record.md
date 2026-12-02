@@ -146,7 +146,7 @@ Minor: the first boot happened with Ethernet unplugged; the Pi connected automat
 | Trials | local 3 warm-up + 20; conn 10; net 5 warm-up + 30 per data type; cold 3 |
 | Conditions | performance governor (restored to `ondemand`), 32.1 -> 35.5 °C, `get_throttled` 0x0 both ends, one Cloud Run instance |
 | Local variance | encryption 95% CI at 20 trials under 1% of the mean for every configuration |
-| Network variance | 95% CI at 20 trials was 4 to 15% of the mean. Trials needed for a CI within 5% of the mean: embedding300 RTT 121, clock one-way 167; ecg300 87 and 137; vitals3 and ecg500 12 to 23 |
+| Network variance | 95% CI at 20 trials was 4 to 15% of the mean. Trials needed for a CI within 5% of the mean: embedding300 RTT 121, clock one-way 167; ecg300 87 and 137; vitals3 and ecg500 12 to 22 |
 | Decision | Full-run counts: local 50, conn 30, net 200 per data type, cold 3 (approved 2026-11-28) |
 
 ## Full run (2026-11-28)

@@ -24,7 +24,7 @@ the device-view latency it is 20.47 /s (+68%).
 |---|---|---|---|---|
 | Encryption | 6.90 ms | 16.61 ms | +141% | No |
 | Ciphertext size | 326.4 KB | 323.6 KB | -1% | Yes |
-| Decryption MSE | 1.41e-18 | 1.594e-18 | +13% | Yes |
+| Decryption MSE | 1.41e-18 | 1.59e-18 | +13% | Yes |
 | One-way network latency | 75.12 ms | 10.50 ms | -86% | No |
 | End-to-end latency | 82.02 ms | 27.21 ms | -67% | No |
 | Throughput | 12.19 /s | 36.7 /s | +201% | No |
